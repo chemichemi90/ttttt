@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고1 정보 - 단층 퍼셉트론 인공신경망 시뮬레이터</title>
+    <!-- Tailwind CSS for modern dashboard design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Nanum Square / Gothic -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons for responsive sleek dashboard icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Nanum Gothic', sans-serif;
+        }
+        /* Hidden scrollbar but functional styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-blue-700 via-indigo-700 to-violet-700 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-5 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-white/10 rounded-xl">
+                    <i data-lucide="network" class="w-8 h-8 text-cyan-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">🧠 고1 정보: 인공지능과 머신러닝</h1>
+                    <p class="text-xs sm:text-sm text-indigo-100 mt-0.5">단층 퍼셉트론(Perceptron)의 가중치 학습 과정 실시간 시각화 시뮬레이터</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-indigo-900/50 px-4 py-2 rounded-lg border border-indigo-400/20 text-xs sm:text-sm">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse mr-1"></span>
+                고등학교 정보 교과 가중치 피드백 교육용
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Controls & Stats (5 cols) -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+            
+            <!-- Real-time Perceptron Parameters Dashboard -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-4">
+                <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                    <i data-lucide="cpu" class="w-5 h-5 text-indigo-600"></i>
+                    <h2 class="font-bold text-lg text-slate-950">퍼셉트론 상태 및 수식</h2>
+                </div>
+                
+                <!-- Mathematical Formula Box -->
+                <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-center relative overflow-hidden">
+                    <div class="absolute top-1 right-2 text-[9px] uppercase text-slate-500 font-bold">활성화 식</div>
+                    <div class="text-xs text-slate-400 mb-1">y = Step(w₁·x₁ + w₂·x₂ + b)</div>
+                    <div class="text-base sm:text-lg font-bold text-cyan-300 transition-all" id="current-formula">
+                        y = Step(0.00·x₁ + 0.00·x₂ + 0.00)
+                    </div>
+                </div>
+
+                <!-- Parameters Grid -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-center">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">가중치 w₁</span>
+                        <div class="text-lg font-extrabold text-indigo-600 mt-1" id="stat-w1">0.00</div>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-center">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">가중치 w₂</span>
+                        <div class="text-lg font-extrabold text-indigo-600 mt-1" id="stat-w2">0.00</div>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-center">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">편향 b</span>
+                        <div class="text-lg font-extrabold text-violet-600 mt-1" id="stat-bias">0.00</div>
+                    </div>
+                </div>
+
+                <!-- Stats Counters -->
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div class="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 rounded-xl border border-slate-100 text-xs font-semibold text-slate-600">
+                        <span>현재 학습 세대(Epoch)</span>
+                        <span class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded-lg font-mono font-extrabold" id="stat-epoch">0</span>
+                    </div>
+                    <div class="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 rounded-xl border border-slate-100 text-xs font-semibold text-slate-600">
+                        <span>가중치 업데이트 횟수</span>
+                        <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg font-mono font-extrabold" id="stat-updates">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Setting & Interactive Controllers -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-4">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-5 h-5 text-indigo-600"></i>
+                        <h2 class="font-bold text-lg text-slate-950">설정 및 입력 모드</h2>
+                    </div>
+                    <!-- Sound Toggle -->
+                    <button onclick="toggleSound()" id="sound-btn" class="flex items-center gap-1.5 px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs transition">
+                        <i data-lucide="volume-2" class="w-4 h-4" id="sound-icon"></i>
+                        <span id="sound-text">소리 켬</span>
+                    </button>
+                </div>
+
+                <!-- Choose Point Color to Place -->
+                <div class="flex flex-col gap-2">
+                    <span class="text-xs font-bold text-slate-500">화면 클릭 시 추가할 데이터 종류</span>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="flex items-center justify-center gap-2 p-3 border rounded-xl cursor-pointer transition hover:bg-slate-50 border-blue-500 bg-blue-50/30 font-bold text-blue-800" id="label-blue">
+                            <input type="radio" name="node-class" value="1" class="sr-only" checked onchange="changeClassSelection(1)">
+                            <span class="w-3.5 h-3.5 rounded-full bg-blue-600 border-2 border-white ring-2 ring-blue-400"></span>
+                            파란 점 (Class 1)
+                        </label>
+                        <label class="flex items-center justify-center gap-2 p-3 border rounded-xl cursor-pointer transition hover:bg-slate-50 border-slate-200 bg-white text-slate-600" id="label-red">
+                            <input type="radio" name="node-class" value="0" class="sr-only" onchange="changeClassSelection(0)">
+                            <span class="w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white ring-2 ring-rose-300"></span>
+                            빨간 점 (Class 0)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Learning Rate Slider -->
+                <div class="flex flex-col gap-1.5 pt-1">
+                    <div class="flex justify-between items-center text-xs font-bold text-slate-600">
+                        <label for="lr-slider">학습률 (Learning Rate, η)</label>
+                        <span id="lr-val" class="bg-indigo-50 px-2 py-0.5 rounded text-indigo-700 font-bold">0.1</span>
+                    </div>
+                    <input type="range" id="lr-slider" min="0.01" max="1.0" step="0.01" value="0.1" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" oninput="updateLearningRate(this.value)">
+                    <p class="text-[10px] text-slate-400 leading-normal">학습률이 너무 크면 경계선이 요동치고, 너무 작으면 느리게 움직입니다.</p>
+                </div>
+
+                <!-- Preset Logic Gate Problems -->
+                <div class="flex flex-col gap-1.5 pt-1">
+                    <span class="text-xs font-bold text-slate-500">정보 교과 대표 프리셋 (논리 연산)</span>
+                    <div class="grid grid-cols-3 gap-1.5 text-xs">
+                        <button onclick="loadPreset('and')" class="py-2 bg-slate-100 hover:bg-slate-200 font-bold rounded-lg text-slate-700 border border-slate-200 transition">
+                            AND 게이트
+                        </button>
+                        <button onclick="loadPreset('or')" class="py-2 bg-slate-100 hover:bg-slate-200 font-bold rounded-lg text-slate-700 border border-slate-200 transition">
+                            OR 게이트
+                        </button>
+                        <button onclick="loadPreset('xor')" class="py-2 bg-rose-50 hover:bg-rose-100 font-bold rounded-lg text-rose-700 border border-rose-200 transition" title="단층 퍼셉트론으로 해결할 수 없는 대표 사례">
+                            XOR (한계 체험)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Visualizer Canvas (7 cols) -->
+        <section class="lg:col-span-7 flex flex-col gap-5">
+            
+            <!-- Real-time Status Card with Canvas -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-indigo-600 animate-ping"></div>
+                        <h2 class="font-bold text-lg text-slate-950">2차원 평면 데이터 시각화</h2>
+                    </div>
+                    
+                    <!-- Color Legend Explanations -->
+                    <div class="flex flex-wrap items-center gap-3 text-xs">
+                        <span class="flex items-center gap-1 text-slate-600">
+                            <span class="w-3 h-3 bg-blue-100 border border-blue-300 rounded"></span> 파란 영역
+                        </span>
+                        <span class="flex items-center gap-1 text-slate-600">
+                            <span class="w-3 h-3 bg-rose-100 border border-rose-300 rounded"></span> 빨간 영역
+                        </span>
+                        <span class="flex items-center gap-1 text-slate-600">
+                            <span class="w-3.5 h-0.5 bg-slate-700 inline-block"></span> 결정 경계선
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Interactive Map Canvas Wrapper -->
+                <div class="relative bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden flex items-center justify-center shadow-inner" style="aspect-ratio: 1/1; max-height: 520px;">
+                    <canvas id="perceptron-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+                    
+                    <!-- Overlay Grid helper prompt when empty -->
+                    <div id="empty-prompt" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-50/80 pointer-events-none transition-opacity duration-300">
+                        <div class="p-3 bg-white shadow-md rounded-2xl text-indigo-600 mb-3">
+                            <i data-lucide="mouse-pointer-click" class="w-8 h-8 animate-bounce"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800">평면을 마우스로 클릭해 점들을 찍어주세요!</p>
+                        <p class="text-xs text-slate-500 mt-1 max-w-sm">
+                            파란 점과 빨간 점을 마구 섞어 배치한 후 아래 [학습 시작] 버튼을 누르면 인공지능이 두 그룹을 가르는 경계선을 찾습니다.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Controller Buttons -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Play / Pause Learn -->
+                        <button onclick="toggleLearning()" id="train-btn" class="flex items-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md shadow-indigo-200 transition active:scale-95">
+                            <i data-lucide="play" class="w-5 h-5" id="train-icon"></i>
+                            <span id="train-btn-text">학습 시작</span>
+                        </button>
+                        
+                        <!-- Step forward Learn -->
+                        <button onclick="stepLearnSingle()" id="step-btn" class="flex items-center gap-2 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl border border-slate-200 transition active:scale-95" title="데이터 1개를 검사하여 가중치를 1회 수정합니다.">
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                            <span>한 단계씩 학습</span>
+                        </button>
+
+                        <!-- Clear / Reset Weights -->
+                        <button onclick="resetWeights()" class="flex items-center gap-1.5 px-3.5 py-3 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-xl border border-slate-200 transition active:scale-95" title="가중치를 무작위 초기 상태로 되돌립니다.">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>가중치 리셋</span>
+                        </button>
+                    </div>
+
+                    <!-- Clear Dots Button -->
+                    <button onclick="clearPoints()" class="flex items-center gap-1.5 px-4 py-3 bg-slate-100 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-slate-600 font-bold rounded-xl border border-slate-200 transition active:scale-95">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>모든 점 지우기</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Tutor Commentary Card -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex gap-4 items-start">
+                <div class="p-3 bg-gradient-to-br from-indigo-500 to-indigo-600 text-white rounded-2xl shadow-md flex-shrink-0 animate-pulse">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="text-sm font-bold text-slate-900 mb-0.5">인공지능 가이드봇</h4>
+                    <p id="narrative-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+                        평면 위에 파란 점과 빨간 점을 교차하여 뿌려주세요. 그 다음 [학습 시작]을 통해 퍼셉트론이 어떻게 선형 경계를 수렴시켜 나가는지 확인하세요.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Bottom Educational & Discussion Section -->
+    <section class="bg-slate-100 border-t border-slate-200 py-10 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
+            
+            <!-- Pedagogical Table Explaining the Perceptron Concept -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h3 class="font-bold text-lg text-slate-950 mb-4 flex items-center gap-2">
+                    <i data-lucide="info" class="w-5 h-5 text-indigo-600"></i>
+                    고등학교 정보 교과 과정 핵심 정리: 퍼셉트론이란 무엇일까요?
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-slate-600 leading-relaxed">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                            인공 신경망의 시초
+                        </h4>
+                        생물학적 뉴런이 자극을 받아 정보를 처리하듯, 입력 데이터($x_1, x_2$)에 **가중치($w_1, w_2$)**를 곱하고 **편향($b$)**을 더한 최종 합이 활성화 임계값을 넘으면 $1$을, 넘지 못하면 $0$을 출력하는 모델입니다.
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            오차와 피드백 학습
+                        </h4>
+                        퍼셉트론이 예측한 정답이 실제 정답과 다를 경우, **오차(Error = 정답 - 예측)**를 이용해 가중치와 편향을 미세하게 변경합니다. 이 일정한 갱신 규칙이 뉴런이 경험을 통해 연결망을 바꾸는 과정입니다.
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            선형 분류와 그 한계
+                        </h4>
+                        단층 퍼셉트론은 **하나의 곧은 직선**으로 세상을 분할합니다. 따라서 AND, OR 연산과 같이 직선 하나로 쪼갤 수 있는 문제는 완전히 학습할 수 있지만, XOR 연산 같이 선형으로 분류할 수 없는 복잡한 패턴은 스스로 분류하지 못합니다.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thinking and Discussion Questions (2 Questions) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Question 1 -->
+                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="bg-indigo-600 text-white text-xs font-bold px-2 py-1 rounded-lg">탐구 질문 1</span>
+                            <span class="text-xs font-semibold text-indigo-600">선형 분리 가능성의 문제</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-base mb-3 leading-relaxed">
+                            💡 프리셋에서 'XOR 게이트'를 로드하고 가중치 학습을 시켰을 때, 선이 끊임없이 요동칠 뿐 분류를 완료하지 못하는 이유는 무엇일까요?
+                        </h4>
+                    </div>
+                    <div class="mt-4">
+                        <details class="group cursor-pointer">
+                            <summary class="list-none flex items-center justify-between text-xs font-bold text-indigo-700 select-none">
+                                <span>정답 및 탐구 힌트 열어보기</span>
+                                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform group-open:rotate-180"></i>
+                            </summary>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2 p-3 bg-white rounded-lg border border-indigo-100/50">
+                                <strong>해설:</strong> 
+                                XOR 게이트의 데이터는 서로 마주 보는 대각선 위치에 동일한 색의 점들이 놓여 있습니다. **어떤 방향으로 한 개의 일직선을 그어도** 파란 점 영역과 빨간 점 영역을 오차 없이 나눌 수 없습니다. 이 한계는 인공지능 역사상 첫 번째 침체기를 불렀으며, 학자들은 여러 개의 뉴런 층을 쌓은 **'다층 퍼셉트론(MLP)'**과 비선형 활성화 함수를 도입하여 이 문제를 멋지게 해결해 내었습니다.
+                            </p>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="bg-indigo-600 text-white text-xs font-bold px-2 py-1 rounded-lg">탐구 질문 2</span>
+                            <span class="text-xs font-semibold text-indigo-600">학습률(Learning Rate)의 중요성</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-base mb-3 leading-relaxed">
+                            💡 학습률(η)을 최고치(1.0)로 설정했을 때와 최저치(0.01)로 설정했을 때, 경계선이 움직이는 양상과 학습 속도에는 각각 어떤 변화가 발견될까요?
+                        </h4>
+                    </div>
+                    <div class="mt-4">
+                        <details class="group cursor-pointer">
+                            <summary class="list-none flex items-center justify-between text-xs font-bold text-indigo-700 select-none">
+                                <span>정답 및 탐구 힌트 열어보기</span>
+                                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform group-open:rotate-180"></i>
+                            </summary>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2 p-3 bg-white rounded-lg border border-indigo-100/50">
+                                <strong>해설:</strong> 
+                                학습률이 **너무 높으면(1.0)** 하나의 틀린 데이터가 발생할 때마다 경계선이 좌우로 과도하게 회전하여 최적의 자리를 지나쳐버리는 현상(오버슈팅)이 일어납니다. 반면, **너무 낮으면(0.01)** 선이 눈에 띄지 않게 찔끔찔끔 움직이므로 목표 분리선에 도달하기까지 지나치게 많은 세대(Epoch)가 걸리게 됩니다. 현실의 인공지능 엔지니어들도 효율적 학습을 위해 가장 정교한 최적의 학습률 값을 실험을 통해 찾아내고 있습니다.
+                            </p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer Credit -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs">
+        <p>© 2026 고등학교 정보 교과과정 지원 시뮬레이터. Created for Interactive Informatics Learning.</p>
+    </footer>
+
+    <script>
+        // --- Perceptron State Variables ---
+        let points = [];                // Array containing point objects: {x: Number, y: Number, label: 1 or 0}
+        let w1 = 0.5;                   // First feature Weight
+        let w2 = -0.5;                  // Second feature Weight
+        let bias = 0.1;                 // Perceptron Bias
+        let learningRate = 0.1;         // η Learning rate coefficient
+        let epochCount = 0;             // Total global epochs count
+        let totalUpdates = 0;           // Number of times weights have been updated
+        let activeClassSelection = 1;   // Class of the next node to place (1 = Blue, 0 = Red)
+        
+        let isLearning = false;         // Loop activity flag
+        let learnInterval = null;       // Interval reference
+        let activePointIndex = -1;      // Highlights which specific point is currently being scanned
+
+        // Web Audio API context for interaction sound feedback
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        // UI Canvas handles
+        const canvas = document.getElementById('perceptron-canvas');
+        const ctx = canvas.getContext('2d');
+        const emptyPrompt = document.getElementById('empty-prompt');
+
+        window.onload = function() {
+            lucide.createIcons();
+            initCanvas();
+            resetWeights();
+            
+            // Handle window resizing
+            window.addEventListener('resize', initCanvas);
+        };
+
+        // Initialize and size Canvas
+        function initCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.width; // Force square layout
+            render();
+        }
+
+        // --- Core Audio Engine ---
+        function playTone(freq, duration = 0.08, type = 'sine', volume = 0.04) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.type = type;
+                
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.warn("Audio Context blocked or failed to load:", e);
+            }
+        }
+
+        // Toggle sound state
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const soundBtn = document.getElementById('sound-btn');
+            const soundIcon = document.getElementById('sound-icon');
+            const soundText = document.getElementById('sound-text');
+            
+            if (soundEnabled) {
+                soundBtn.className = "flex items-center gap-1.5 px-3 py-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-semibold rounded-lg text-xs transition";
+                soundIcon.setAttribute('data-lucide', 'volume-2');
+                soundText.innerText = "소리 켬";
+            } else {
+                soundBtn.className = "flex items-center gap-1.5 px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-500 font-semibold rounded-lg text-xs transition";
+                soundIcon.setAttribute('data-lucide', 'volume-x');
+                soundText.innerText = "소리 끔";
+            }
+            lucide.createIcons();
+        }
+
+        // --- Interactive Click Capture & Canvas Event Listeners ---
+        canvas.addEventListener('mousedown', function(e) {
+            const rect = canvas.getBoundingClientRect();
+            const cx = e.clientX - rect.left;
+            const cy = e.clientY - rect.top;
+
+            // Normalize coordinate system: Center is (0,0), bounds [-1, 1] on both axes
+            const x = (cx - canvas.width / 2) / (canvas.width / 2.2);
+            const y = -((cy - canvas.height / 2) / (canvas.height / 2.2)); // Invert Y for mathematical axis
+
+            // Guard rails bounds check
+            if (x >= -1.1 && x <= 1.1 && y >= -1.1 && y <= 1.1) {
+                points.push({ x: x, y: y, label: activeClassSelection });
+                
+                // Audio response
+                if (activeClassSelection === 1) {
+                    playTone(440, 0.1, 'triangle', 0.05); // Standard A note
+                } else {
+                    playTone(330, 0.1, 'triangle', 0.05); // Lower E note
+                }
+
+                updateOverlayStatus();
+                render();
+            }
+        });
+
+        // Toggle between Blue (1) and Red (0) adding mode
+        function changeClassSelection(classVal) {
+            activeClassSelection = classVal;
+            const labelBlue = document.getElementById('label-blue');
+            const labelRed = document.getElementById('label-red');
+
+            if (classVal === 1) {
+                labelBlue.className = "flex items-center justify-center gap-2 p-3 border rounded-xl cursor-pointer transition hover:bg-slate-50 border-blue-500 bg-blue-50/30 font-bold text-blue-800";
+                labelRed.className = "flex items-center justify-center gap-2 p-3 border rounded-xl cursor-pointer transition hover:bg-slate-50 border-slate-200 bg-white text-slate-600";
+            } else {
+                labelBlue.className = "flex items-center justify-center gap-2 p-3 border rounded-xl cursor-pointer transition hover:bg-slate-50 border-slate-200 bg-white text-slate-600";
+                labelRed.className = "flex items-center justify-center gap-2 p-3 border rounded-xl cursor-pointer transition hover:bg-slate-50 border-rose-500 bg-rose-50/30 font-bold text-rose-800";
+            }
+        }
+
+        // Handle Learning Rate slider movement
+        function updateLearningRate(val) {
+            learningRate = parseFloat(val);
+            document.getElementById('lr-val').innerText = learningRate.toFixed(2);
+        }
+
+        // Updates whether empty guidance state overlays the canvas
+        function updateOverlayStatus() {
+            if (points.length > 0) {
+                emptyPrompt.classList.add('opacity-0');
+                emptyPrompt.classList.add('pointer-events-none');
+            } else {
+                emptyPrompt.classList.remove('opacity-0');
+                emptyPrompt.classList.remove('pointer-events-none');
+            }
+        }
+
+        // Resets current Weights and Bias to randomized float ranges
+        function resetWeights() {
+            w1 = (Math.random() * 2 - 1).toFixed(2) * 1.0;
+            w2 = (Math.random() * 2 - 1).toFixed(2) * 1.0;
+            bias = (Math.random() * 2 - 1).toFixed(2) * 1.0;
+            
+            // Safeguard against absolute zero
+            if (w1 === 0 && w2 === 0) {
+                w1 = 0.5;
+                w2 = -0.5;
+            }
+
+            epochCount = 0;
+            totalUpdates = 0;
+            activePointIndex = -1;
+            
+            updateDashboard();
+            updateDescription("퍼셉트론의 가중치와 편향을 무작위로 다시 섞어 배정했습니다. 새로운 학습을 준비하세요!");
+            render();
+            playTone(600, 0.15, 'sine', 0.03);
+        }
+
+        // Clears all custom dots
+        function clearPoints() {
+            pauseLearning();
+            points = [];
+            epochCount = 0;
+            totalUpdates = 0;
+            activePointIndex = -1;
+            updateOverlayStatus();
+            updateDashboard();
+            updateDescription("모든 데이터를 평면에서 지웠습니다. 다시 원하는 위치에 점들을 클릭해보세요!");
+            render();
+            playTone(150, 0.2, 'sawtooth', 0.02);
+        }
+
+        // --- STREAMING_CHUNK:Implementing the core Perceptron training algorithm... ---
+
+        // Evaluates a single perceptron prediction: Step(w1·x1 + w2·x2 + b)
+        function predict(x, y) {
+            const sum = w1 * x + w2 * y + bias;
+            return sum >= 0 ? 1 : 0;
+        }
+
+        // Performs a single iteration check (Online Learning style for elegant visualization)
+        function stepLearnSingle() {
+            if (points.length === 0) {
+                updateDescription("⚠️ 학습을 진행하려면 최소 하나 이상의 데이터를 평면 위에 생성해 주셔야 합니다.");
+                playTone(200, 0.3, 'sine', 0.08);
+                return false;
+            }
+
+            // If index is outside range, start a new epoch
+            if (activePointIndex === -1 || activePointIndex >= points.length) {
+                activePointIndex = 0;
+                epochCount++;
+            }
+
+            const targetPoint = points[activePointIndex];
+            const prediction = predict(targetPoint.x, targetPoint.y);
+            const error = targetPoint.label - prediction; // Target - Output
+
+            let stateDesc = "";
+            let updated = false;
+
+            if (error !== 0) {
+                // Perform weights correction: w_new = w_old + eta * error * x
+                const oldW1 = w1;
+                const oldW2 = w2;
+                const oldBias = bias;
+
+                w1 = w1 + learningRate * error * targetPoint.x;
+                w2 = w2 + learningRate * error * targetPoint.y;
+                bias = bias + learningRate * error;
+
+                totalUpdates++;
+                updated = true;
+
+                // Restrict variables within readable boundaries
+                w1 = parseFloat(w1.toFixed(4));
+                w2 = parseFloat(w2.toFixed(4));
+                bias = parseFloat(bias.toFixed(4));
+
+                stateDesc = `🎯 점 [${activePointIndex + 1}]에서 틀림 발생! 오차가 있으므로 가중치들을 업데이트했습니다.`;
+                playTone(280 + Math.random() * 50, 0.06, 'sine', 0.04);
+            } else {
+                stateDesc = `✅ 점 [${activePointIndex + 1}]의 종류를 완벽하게 예측했습니다. 가중치를 유지합니다.`;
+                playTone(660, 0.03, 'sine', 0.01);
+            }
+
+            // Move pointer to the next point
+            activePointIndex++;
+
+            updateDashboard();
+            updateDescription(`[Epoch ${epochCount}] ${stateDesc}`);
+            render();
+
+            return updated;
+        }
+
+        // Epoch-wide training execution check (Determines if everything is separated correctly)
+        function checkAllSeparated() {
+            if (points.length === 0) return false;
+            for (let i = 0; i < points.length; i++) {
+                if (predict(points[i].x, points[i].y) !== points[i].label) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Toggle Continuous Loop Training
+        function toggleLearning() {
+            if (isLearning) {
+                pauseLearning();
+            } else {
+                startLearning();
+            }
+        }
+
+        function startLearning() {
+            if (points.length === 0) {
+                updateDescription("⚠️ 학습을 실행하기 전에 평면을 클릭하여 점들을 몇 개 올려 놓아야 합니다.");
+                playTone(200, 0.3, 'sine', 0.08);
+                return;
+            }
+
+            isLearning = true;
+            document.getElementById('train-btn-text').innerText = "일시정지";
+            const icon = document.getElementById('train-icon');
+            icon.setAttribute('data-lucide', 'pause');
+            lucide.createIcons();
+
+            let patienceLimit = 2000; // Emergency break for loops that can't be solved (e.g. XOR)
+            let consecutiveCorrect = 0;
+
+            learnInterval = setInterval(() => {
+                if (points.length === 0) {
+                    pauseLearning();
+                    return;
+                }
+
+                // If perfectly separated, trigger triumphant sound and stop
+                if (checkAllSeparated() && activePointIndex >= points.length) {
+                    pauseLearning();
+                    updateDescription(`🎉 성공! 모든 점들이 직선 경계선에 따라 한치의 오차도 없이 완전히 분류되었습니다. (총 ${epochCount}세대 소요)`);
+                    render();
+                    playTriumphantFanfare();
+                    return;
+                }
+
+                // Run step
+                stepLearnSingle();
+
+                patienceLimit--;
+                if (patienceLimit <= 0) {
+                    pauseLearning();
+                    updateDescription("⚠️ 경고: 최대 학습 한계 도달! 단층 퍼셉트론은 선형(직선)이 아닌 형태로 꼬여 있는 데이터를 해결할 수 없습니다.");
+                    playTone(180, 0.5, 'sawtooth', 0.05);
+                }
+            }, 100); // 100ms interval for comfortable viewing
+        }
+
+        function pauseLearning() {
+            isLearning = false;
+            document.getElementById('train-btn-text').innerText = "학습 시작";
+            const icon = document.getElementById('train-icon');
+            icon.setAttribute('data-lucide', 'play');
+            lucide.createIcons();
+            
+            clearInterval(learnInterval);
+        }
+
+        // Update dashboard numeric labels
+        function updateDashboard() {
+            document.getElementById('stat-w1').innerText = w1.toFixed(2);
+            document.getElementById('stat-w2').innerText = w2.toFixed(2);
+            document.getElementById('stat-bias').innerText = bias.toFixed(2);
+            document.getElementById('stat-epoch').innerText = epochCount;
+            document.getElementById('stat-updates').innerText = totalUpdates;
+
+            // Mathematical formula format styling
+            const formW1 = w1 >= 0 ? `+${w1.toFixed(2)}` : `${w1.toFixed(2)}`;
+            const formW2 = w2 >= 0 ? `+${w2.toFixed(2)}` : `${w2.toFixed(2)}`;
+            const formB = bias >= 0 ? `+${bias.toFixed(2)}` : `${bias.toFixed(2)}`;
+            document.getElementById('current-formula').innerText = `y = Step(${formW1}·x₁ ${formW2}·x₂ ${formB})`;
+        }
+
+        function updateDescription(txt) {
+            document.getElementById('narrative-desc').innerText = txt;
+        }
+
+        // Success Fanfare melody
+        function playTriumphantFanfare() {
+            if (!soundEnabled) return;
+            const melody = [523.25, 659.25, 783.99, 1046.50]; // C Major Chord
+            melody.forEach((freq, index) => {
+                setTimeout(() => {
+                    playTone(freq, 0.25, 'sine', 0.05);
+                }, index * 100);
+            });
+        }
+
+        // --- STREAMING_CHUNK:Implementing presets for Logic Gates (AND, OR, XOR)... ---
+        function loadPreset(type) {
+            pauseLearning();
+            points = [];
+            epochCount = 0;
+            totalUpdates = 0;
+            activePointIndex = -1;
+
+            // Logic coordinates mapped between [-1.0, 1.0] spacing coordinates for nice plotting
+            // Let logical (0, 0) map to coordinate (-0.5, -0.5), (1, 1) map to (0.5, 0.5)
+            if (type === 'and') {
+                points.push({ x: -0.5, y: -0.5, label: 0 }); // (0,0) -> 0 (Red)
+                points.push({ x: 0.5, y: -0.5, label: 0 });  // (1,0) -> 0 (Red)
+                points.push({ x: -0.5, y: 0.5, label: 0 });  // (0,1) -> 0 (Red)
+                points.push({ x: 0.5, y: 0.5, label: 1 });   // (1,1) -> 1 (Blue)
+                updateDescription("💡 'AND 게이트' 프리셋을 불렀습니다. 오직 둘 다 1인 상태(오른쪽 위)만 파란색(1)으로 분류되는 환경입니다.");
+            } else if (type === 'or') {
+                points.push({ x: -0.5, y: -0.5, label: 0 }); // (0,0) -> 0 (Red)
+                points.push({ x: 0.5, y: -0.5, label: 1 });  // (1,0) -> 1 (Blue)
+                points.push({ x: -0.5, y: 0.5, label: 1 });  // (0,1) -> 1 (Blue)
+                points.push({ x: 0.5, y: 0.5, label: 1 });   // (1,1) -> 1 (Blue)
+                updateDescription("💡 'OR 게이트' 프리셋을 불렀습니다. 하나라도 1인 공간은 모두 파란색(1)으로 편입됩니다.");
+            } else if (type === 'xor') {
+                points.push({ x: -0.5, y: -0.5, label: 0 }); // (0,0) -> 0 (Red)
+                points.push({ x: 0.5, y: -0.5, label: 1 });  // (1,0) -> 1 (Blue)
+                points.push({ x: -0.5, y: 0.5, label: 1 });  // (0,1) -> 1 (Blue)
+                points.push({ x: 0.5, y: 0.5, label: 0 });   // (1,1) -> 0 (Red)
+                updateDescription("⚠️ 'XOR 게이트' 프리셋을 불렀습니다! 대각선 구조이기 때문에, 하나의 직선(단층)으로는 완벽한 분류를 절대 달성할 수 없습니다.");
+            }
+
+            // Reset weights to non-zero values to ensure active line rendering starts afresh
+            w1 = 0.4;
+            w2 = -0.3;
+            bias = 0.1;
+
+            updateOverlayStatus();
+            updateDashboard();
+            render();
+            playTone(400, 0.15, 'triangle', 0.04);
+        }
+
+        // --- STREAMING_CHUNK:Implementing high performance Canvas rendering functions... ---
+        function render() {
+            // Clear entire canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const scale = w / 2.2; // Keep outer margins for coordinates space values
+
+            // 1. Draw regional background classification field using low-res scanning grid
+            // Grid cell size of 8px provides beautiful soft field layout in milliseconds
+            const cellSize = 8;
+            for (let px = 0; px < w; px += cellSize) {
+                for (let py = 0; py < h; py += cellSize) {
+                    // Convert screen grid coordinate to internal math coordinate system [-1, 1]
+                    const mx = (px + cellSize / 2 - cx) / scale;
+                    const my = -((py + cellSize / 2 - cy) / scale);
+
+                    const pred = predict(mx, my);
+                    if (pred === 1) {
+                        ctx.fillStyle = 'rgba(219, 234, 254, 0.45)'; // Light blue region
+                    } else {
+                        ctx.fillStyle = 'rgba(254, 226, 226, 0.45)'; // Light red region
+                    }
+                    ctx.fillRect(px, py, cellSize, py + cellSize > h ? h - py : cellSize);
+                }
+            }
+
+            // 2. Draw Grid and Cartesian Axes
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            
+            // X and Y center lines
+            ctx.beginPath();
+            ctx.moveTo(0, cy);
+            ctx.lineTo(w, cy);
+            ctx.moveTo(cx, 0);
+            ctx.lineTo(cx, h);
+            ctx.stroke();
+
+            // Coordinate borders limits [-1, 1] guides
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            // Horizontal border boundaries
+            ctx.moveTo(cx - scale, cy - scale); ctx.lineTo(cx + scale, cy - scale);
+            ctx.moveTo(cx - scale, cy + scale); ctx.lineTo(cx + scale, cy + scale);
+            // Vertical border boundaries
+            ctx.moveTo(cx - scale, cy - scale); ctx.lineTo(cx - scale, cy + scale);
+            ctx.moveTo(cx + scale, cy - scale); ctx.lineTo(cx + scale, cy + scale);
+            ctx.stroke();
+            ctx.setLineDash([]); // Reset line styles
+
+            // Axis Tick Labels text indicators
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            ctx.fillText('-1.0', cx - scale, cy + 15);
+            ctx.fillText('1.0', cx + scale, cy + 15);
+            ctx.fillText('1.0', cx - 15, cy - scale);
+            ctx.fillText('-1.0', cx - 15, cy + scale);
+            ctx.fillText('0', cx - 10, cy + 10);
+
+            // 3. Draw Perceptron Decision Boundary Line: w1·x1 + w2·x2 + b = 0
+            // Implies: x2 = -(w1/w2)·x1 - (b/w2)
+            if (w2 !== 0) {
+                // Determine intersection coordinates mapping with boundary window borders
+                const getScreenCoordsForMathX = (mx) => {
+                    const my = -(w1 / w2) * mx - (bias / w2);
+                    return {
+                        x: cx + mx * scale,
+                        y: cy - my * scale
+                    };
+                };
+
+                const pStart = getScreenCoordsForMathX(-1.5);
+                const pEnd = getScreenCoordsForMathX(1.5);
+
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 3.5;
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.15)';
+                ctx.shadowBlur = 4;
+                ctx.beginPath();
+                ctx.moveTo(pStart.x, pStart.y);
+                ctx.lineTo(pEnd.x, pEnd.y);
+                ctx.stroke();
+                // Clear shadow logic
+                ctx.shadowBlur = 0;
+            } else if (w1 !== 0) {
+                // Vertical Line situation when weight 2 is exactly 0: x1 = -b / w1
+                const mx = -bias / w1;
+                const sx = cx + mx * scale;
+
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(sx, 0);
+                ctx.lineTo(sx, h);
+                ctx.stroke();
+            }
+
+            // 4. Draw placed Data Points on top of everything
+            points.forEach((point, index) => {
+                const sx = cx + point.x * scale;
+                const sy = cy - point.y * scale;
+
+                // Check prediction accuracy to render special rings
+                const currentPrediction = predict(point.x, point.y);
+                const isMisclassified = currentPrediction !== point.label;
+
+                // Base node colors
+                const colorHex = point.label === 1 ? '#2563eb' : '#f43f5e'; // Blue or Red
+                const glowHex = point.label === 1 ? '#93c5fd' : '#fca5a5';
+
+                // Check if this specific node is currently actively scanned
+                if (index === activePointIndex - 1) {
+                    ctx.fillStyle = '#f59e0b'; // Amber yellow for focus
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // If currently failing classification, draw alert border
+                if (isMisclassified) {
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([3, 2]);
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 11, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Draw Core Node
+                ctx.fillStyle = colorHex;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Draw inner white center dot or tag for high visibility
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+    </script>
+</body>
+</html>
+```
+eof
